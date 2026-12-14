@@ -11,13 +11,13 @@ st.set_page_config(page_title='TowerIQ Investigation Console', layout='wide')
 st.title('TowerIQ Investigation Console')
 st.caption('Evidence-first natural-language investigation for telecom tower analytics')
 
-engine = TowerIQEngine(ROOT / 'toweriq.db')
+engine = TowerIQEngine(ROOT / 'database' / 'toweriq.db')
 llm = LLMClient()
 
 with st.sidebar:
     st.subheader('Investigation controls')
     st.write('Mode:', 'LLM + evidence' if llm.configured else 'Evidence-only')
-    st.write('Database:', str(ROOT / 'toweriq.db'))
+    st.write('Database:', str(ROOT / 'database' / 'toweriq.db'))
     st.divider()
     st.write('Guardrails')
     st.write('• Read-only SQL')

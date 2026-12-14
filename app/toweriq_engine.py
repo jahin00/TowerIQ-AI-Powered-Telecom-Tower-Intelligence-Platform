@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Any
 
 BASE = Path(__file__).resolve().parents[1]
-DB_PATH = BASE / 'toweriq.db'
+DB_PATH = BASE / 'database' / 'toweriq.db'
 
 ALLOWED_PREFIX = re.compile(r'^\s*(select|with)\b', re.I)
 BLOCKED = re.compile(r'\b(insert|update|delete|drop|alter|create|replace|attach|detach|pragma|vacuum|reindex|transaction|commit|rollback)\b', re.I)

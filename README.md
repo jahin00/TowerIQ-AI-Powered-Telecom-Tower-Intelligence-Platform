@@ -1,303 +1,107 @@
-# TowerIQ: AI-Powered Telecom Tower Intelligence Platform
+# TowerIQ: Telecom Tower Intelligence Platform
 
-**TowerIQ** is an end-to-end telecom analytics and decision-support portfolio project that turns messy tower-level operational data into **quality-controlled KPIs, anomaly and risk signals, revenue forecasts, and evidence-backed natural-language investigations**.
+TowerIQ is an end-to-end telecom analytics portfolio project that turns messy
+tower operations data into operational KPIs, anomaly/risk signals, revenue
+forecasts, a Power BI semantic-model design, and evidence-grounded
+natural-language investigations.
 
-The project is designed to demonstrate a practical data analyst / analytics engineer workflow rather than a standalone machine-learning model.
+## Data provenance and limitations — read first
 
-> **Core idea:** Data quality → SQL analytics → statistical analysis → anomaly detection → operational risk → forecasting → BI → LLM-assisted investigation.
+- **The dataset is synthetic.** 500 towers × 24 months (2024-01 to 2025-12)
+  = 12,000 clean tower-months across 8 Bangladeshi regions; the raw messy
+  file has 12,120 rows (120 duplicate tower-months, injected nulls), of
+  which 496 rows are quality-flagged in the SQL audit layer. No real
+  tower, operator, or contract data is used, and there is no operator or
+  contract dimension in this project.
+- `tenancy_rate` here is **capacity utilisation** (active tenants ÷
+  available slots, slots 4/6/8 by tower type), not the towerco tenancy
+  ratio (tenants per tower; 4.87 in the latest synthetic month). Do not
+  quote it as an industry tenancy ratio.
+- Risk bands, anomaly flags and revenue-at-risk thresholds are
+  **project-defined screening heuristics**, not telecom-industry standards.
+- Forecasting headline, honestly: on the 4-month holdout, seasonal ARIMA
+  MAPE is 0.238% vs the naive last-value baseline at 0.239% — **a near-tie**.
+  ARIMA barely beats naive on this smooth synthetic series; Holt trend is
+  worst (1.11%). The value is the validated comparison, not a forecasting
+  breakthrough.
+- Power BI: `powerbi/` contains the star-schema CSVs, build order, report
+  specification and DAX measure file. **No `.pbix` is included**; the file
+  must be built in Power BI Desktop following `powerbi/BUILD_ORDER.md`,
+  and the DAX has not been verified in Desktop yet.
+- Reproducibility status per component: see `docs/REPRODUCIBILITY.md`.
 
-## 🚀 What TowerIQ Does
+## Demonstrates
+- Data-quality inspection and auditability (raw / flagged / clean layers)
+- SQL cleaning and analytical views (SQLite)
+- EDA, descriptive statistics and correlation analysis
+- Isolation Forest anomaly screening and transparent tower risk scoring
+- Time-series revenue forecasting with time-based holdout validation
+- Power BI star-schema design and DAX (design + spec; see limitation above)
+- Read-only natural-language investigation console (Streamlit)
+- Evidence-grounded optional LLM reporting with analytical guardrails
 
-- Cleans and validates tower-month operational data with SQL
-- Preserves flagged records in a data-quality audit layer instead of silently deleting them
-- Produces network, regional, and tower-level KPIs
-- Detects anomalous tower-month observations using Isolation Forest
-- Calculates a project-defined tower risk score for screening
-- Forecasts network and selected tower revenue
-- Screens towers for potential revenue-at-risk
-- Provides a Power BI-ready star schema and DAX measures
-- Provides a Streamlit investigation console
-- Uses an evidence-first LLM workflow for natural-language explanations
-- Applies read-only SQL guardrails to the investigation engine
-
-## 🧩 Architecture
-
-```text
-                 RAW TELECOM DATA
-                        │
-                        ▼
-              SQL DATA QUALITY LAYER
-                        │
-          ┌─────────────┴─────────────┐
-          ▼                           ▼
-   CLEAN ANALYTICAL DATA       QUALITY AUDIT DATA
-          │
-          ▼
- ┌───────────────────────────────┐
- │ EDA + Statistics              │
- │ Correlation + Anomaly Screen  │
- │ Tower Risk Scoring            │
- └───────────────┬───────────────┘
-                 │
-        ┌────────┴────────┐
-        ▼                 ▼
-  FORECASTING          POWER BI MODEL
-        │                 │
-        └────────┬────────┘
-                 ▼
-       TOWERIQ INVESTIGATION ENGINE
-                 │
-        Evidence Extraction
-                 │
-        Optional LLM Reasoning
-                 │
-                 ▼
-          STREAMLIT APP
-```
-
-## 📊 Main Modules
-
-### 1. SQL Data Quality
-
-The pipeline separates raw, flagged, and clean analytical records.
-
-- Missing / invalid value checks
-- Duplicate detection
-- Range validation
-- Quality flags
-- Clean analytical view
-- Auditability of rejected records
-
-### 2. EDA & Operational Analytics
-
-- Descriptive statistics
-- Regional revenue comparison
-- Monthly network trends
-- Tenancy / revenue relationships
-- Downtime / revenue relationships
-- Tower-level anomaly screening
-
-### 3. Risk Intelligence
-
-Isolation Forest is used to screen unusual tower-month observations. A project-defined risk score combines selected operational indicators such as revenue movement, tenancy movement, downtime, and anomaly status.
-
-**Important:** the risk score is a portfolio-project screening mechanism, not an industry-standard risk rating.
-
-### 4. Revenue Forecasting
-
-Models include:
-
-- Naive last-value baseline
-- 3-month moving average
-- Holt exponential smoothing
-- ARIMA
-
-A time-based holdout is used rather than random train/test splitting to respect the temporal structure of the data.
-
-### 5. Power BI
-
-The project provides a Power BI-ready semantic model with:
-
-- `DimRegion`
-- `DimTower`
-- `DimDate`
-- `FactTowerMonthly`
-- `FactNetworkForecast`
-- `FactTowerForecast`
-
-Suggested report pages cover executive overview, regional intelligence, tower risk, forecasting, and data quality.
-
-### 6. LLM-Assisted Investigation
-
-TowerIQ does **not** ask an LLM to invent an explanation from raw data.
-
-Instead:
-
-```text
-Question
-   ↓
-Evidence extraction
-   ↓
-Controlled read-only SQL
-   ↓
-Structured metrics
-   ↓
-LLM reasoning
-   ↓
-Evidence-backed explanation
-```
-
-For example:
-
-> "Why did tower T0148 decline?"
-
-The system can retrieve revenue change, tenancy movement, downtime, and other relevant evidence before generating an explanation. It explicitly distinguishes **observed association from proven causation**.
-
-## 🖥️ Streamlit Application
-
-Run the included `app.py` to open the interactive TowerIQ console.
-
-The app includes:
-
-- Executive Overview
-- Network performance
-- Tower Explorer
-- Revenue Forecast Center
-- Revenue-at-Risk screen
-- Ask TowerIQ investigation interface
-- Data Quality monitoring
-- Interactive Plotly visualizations
-- Evidence-only fallback when no LLM API key is configured
-
-## ⚡ Quick Start
-
-### 1. Clone the repository
+## Run
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/TowerIQ.git
-cd TowerIQ
-```
-
-### 2. Create a virtual environment
-
-Windows:
-
-```bash
+git clone https://github.com/jahin00/TowerIQ-AI-Powered-Telecom-Tower-Intelligence-Platform.git
+cd TowerIQ-AI-Powered-Telecom-Tower-Intelligence-Platform
 python -m venv .venv
-.venv\Scripts\activate
 ```
 
-Linux / macOS:
+Activate the virtual environment:
 
 ```bash
-python3 -m venv .venv
+# Windows (PowerShell)
+.venv\Scripts\Activate.ps1
+# Windows (cmd)
+.venv\Scripts\activate.bat
+# macOS / Linux
 source .venv/bin/activate
 ```
 
-### 3. Install dependencies
+Then install and run:
 
 ```bash
 pip install -r requirements.txt
+streamlit run app/app.py
 ```
 
-### 4. Launch the application
+Tests (stdlib unittest, no pytest needed):
 
 ```bash
-streamlit run app.py
+python -m unittest discover -s tests -v
 ```
 
-The browser should open the local Streamlit application automatically.
-
-## 🤖 Optional LLM Configuration
-
-TowerIQ works without an LLM API key. In that mode, the application returns evidence-based investigation summaries without external model reasoning.
-
-For LLM-assisted responses, create a local `.env` file from `.env.example` and configure the API credentials appropriate to your provider.
-
-**Never commit API keys to GitHub.**
-
-## 📁 Repository Structure
-
-```text
-TowerIQ/
-├── app.py                         # Streamlit application
-├── requirements.txt               # Runtime dependencies
-├── README.md
-├── LICENSE
-├── .gitignore
-├── .env.example
-│
-├── app/
-│   ├── toweriq_engine.py          # Read-only investigation engine
-│   ├── llm_client.py              # Optional LLM client
-│   ├── report_generator.py
-│   └── app.py                     # Original modular app
-│
-├── database/
-│   ├── toweriq.db
-│   ├── phase1_inspection.sql
-│   └── phase2_cleaning.sql
-│
-├── data/
-│   ├── raw/
-│   └── processed/
-│
-├── analysis/
-│   ├── descriptive_statistics.csv
-│   ├── regional_performance.csv
-│   ├── correlation_analysis.csv
-│   ├── row_level_anomalies.csv
-│   ├── tower_anomaly_summary.csv
-│   └── tower_risk_latest.csv
-│
-├── forecasting/
-│   ├── network_model_comparison.csv
-│   ├── network_future_forecast.csv
-│   ├── tower_future_forecasts.csv
-│   └── revenue_at_risk_screen.csv
-│
-├── powerbi/
-│   ├── data/
-│   ├── TowerIQ_Measures.dax
-│   ├── BUILD_ORDER.md
-│   └── REPORT_SPECIFICATION.md
-│
-├── prompts/
-├── reports/
-├── figures/
-├── docs/
-└── tests/
-```
-
-## 🔬 Dataset
-
-The repository uses a **synthetic telecom tower operations dataset** created for portfolio and demonstration purposes. It contains tower, regional, monthly revenue, tenancy, downtime, incident, cost, and related operational fields.
-
-The project should therefore be interpreted as a demonstration of analytical methodology and engineering workflow, not as an analysis of a real telecom operator.
-
-## ⚠️ Analytical Notes
-
-- Correlation does not establish causation.
-- Anomaly detection identifies unusual observations for investigation; it does not prove an operational fault.
-- Forecasts are estimates and depend on historical patterns and model assumptions.
-- Revenue-at-risk thresholds are project assumptions.
-- The risk score is project-defined and should not be interpreted as a production telecom risk standard.
-
-## 🎯 Portfolio Skills Demonstrated
-
-**Data & Analytics:** Python, Pandas, SQL, statistics, EDA, anomaly detection, forecasting
-
-**BI:** Power BI, DAX, KPI design, dimensional modelling, interactive dashboards
-
-**Engineering:** SQLite, data-quality pipelines, validation, testing, read-only SQL controls
-
-**AI:** LLM-assisted analytics, evidence extraction, prompt guardrails, uncertainty-aware explanations
-
-**Application:** Streamlit, Plotly, modular Python architecture
-
-## 🧪 Validation
-
-The project includes automated tests for the investigation engine. Python modules can also be syntax-checked with:
+Reproduce the analysis (see `docs/REPRODUCIBILITY.md` for what matches):
 
 ```bash
-python -m py_compile app.py
+python scripts/01_eda.py
+python scripts/02_anomaly_risk.py
+python forecasting/04_forecasting.py
+python scripts/00_generate_synthetic_data.py   # equivalent synthetic data
 ```
 
-## 📌 Suggested Demo Flow
+The investigation console works in evidence-only mode without an LLM key.
+An API-compatible endpoint can be configured through environment variables
+(see `.env.example`).
 
-1. Open Executive Overview
-2. Show network revenue and regional performance
-3. Open Tower Explorer and select a declining tower
-4. Show tenancy and downtime alongside revenue
-5. Open Forecast Center
-6. Demonstrate revenue-at-risk screening
-7. Ask TowerIQ why a tower declined
-8. Show the evidence packet before the generated explanation
-9. Explain the distinction between evidence and causality
+## Example questions
+- Why did tower T0148 decline?
+- Which towers are declining?
+- How are the regions performing?
+- What is the current data quality status?
 
-## 👤 Author
+## Guardrails
+1. Only SELECT/WITH read-only SQL is accepted.
+2. Mutating SQL and multiple statements are blocked.
+3. Query output is capped.
+4. Evidence is retrieved before explanation.
+5. Temporal association is not presented as causal proof.
+6. Project-defined thresholds are documented as assumptions.
 
-**Jahin Ahnaf Tasin**  
-MSc in Data Science and Analytics | BSc in Electrical & Electronic Engineering
-
-This project was developed as a portfolio demonstration of applied data analytics, BI, forecasting, and AI-assisted decision support.
+## Structure
+`data/` raw and processed data | `database/` SQL and SQLite DB |
+`scripts/` generation, EDA, anomaly/risk | `analysis/` statistics and risk |
+`forecasting/` models | `powerbi/` semantic/report assets |
+`app/` investigation layer | `prompts/` grounding |
+`docs/` architecture, demo, reproducibility | `tests/` unittest suite

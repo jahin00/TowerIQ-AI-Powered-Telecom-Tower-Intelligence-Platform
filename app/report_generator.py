@@ -35,7 +35,7 @@ def build_report(engine):
     return '\n'.join(lines) + '\n'
 
 if __name__ == '__main__':
-    eng=TowerIQEngine(ROOT/'toweriq.db')
+    eng=TowerIQEngine(ROOT/'database'/'toweriq.db')
     out=ROOT/'reports'/'network_investigation_report.md'
     out.write_text(build_report(eng), encoding='utf-8')
     print(out)
