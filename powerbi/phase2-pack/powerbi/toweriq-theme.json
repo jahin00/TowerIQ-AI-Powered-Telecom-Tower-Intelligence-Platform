@@ -1,0 +1,57 @@
+{
+  "name": "TowerIQ Navy Teal",
+  "dataColors": [
+    "#0F4C5C",
+    "#2A9D8F",
+    "#E9C46A",
+    "#E76F51",
+    "#577590",
+    "#90BE6D",
+    "#F9C74F",
+    "#9D4EDD"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#1B2A3A",
+  "tableAccent": "#0F4C5C",
+  "good": "#2A7F62",
+  "neutral": "#E9C46A",
+  "bad": "#C0392B",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 14,
+      "color": "#102A43"
+    },
+    "header": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 11,
+      "color": "#102A43"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#334E68"
+    },
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 28,
+      "color": "#0F4C5C"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "title": [
+          {
+            "show": true,
+            "fontColor": {
+              "solid": {
+                "color": "#102A43"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

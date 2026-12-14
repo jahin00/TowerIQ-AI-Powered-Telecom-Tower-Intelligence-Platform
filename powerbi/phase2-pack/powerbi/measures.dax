@@ -1,0 +1,155 @@
+// TowerIQ corrected measures — paste into _Measures table (see BUILD_GUIDE.md)
+// Folder / format noted above each measure; set them in Model view.
+// WARNING: written from CSV schema, NOT executed in Power BI Desktop yet.
+// Verify every card against EXPECTED_VALUES.md after pasting.
+
+// Folder: 00 Anchors | Format: yyyy-mm-dd | Hide this measure
+Anchor Month =
+MAX ( FactTowerMonthly[date_key] )
+
+// Folder: 01 Revenue | Format: #,0
+Total Revenue =
+SUM ( FactTowerMonthly[revenue] )
+
+// Folder: 01 Revenue | Format: #,0
+Operating Cost =
+SUM ( FactTowerMonthly[operating_cost] )
+
+// Folder: 01 Revenue | Format: #,0
+Operating Margin =
+[Total Revenue] - [Operating Cost]
+
+// Folder: 01 Revenue | Format: 0.0%
+Operating Margin % =
+DIVIDE ( [Operating Margin], [Total Revenue] )
+
+// Folder: 01 Revenue | Format: #,0
+Maintenance Cost =
+SUM ( FactTowerMonthly[maintenance_cost] )
+
+// Folder: 02 Tenancy (EoP) | Format: #,0
+// Semi-additive: tenants are a snapshot. Anchored to last month in context,
+// so a year selection shows December tenants, never 12x.
+Active Tenants (EoP) =
+VAR m = [Anchor Month]
+RETURN
+    CALCULATE (
+        SUM ( FactTowerMonthly[active_tenants] ),
+        FactTowerMonthly[date_key] = m
+    )
+
+// Folder: 02 Tenancy (EoP) | Format: #,0
+Available Slots (EoP) =
+VAR m = [Anchor Month]
+RETURN
+    CALCULATE (
+        SUM ( FactTowerMonthly[available_slots] ),
+        FactTowerMonthly[date_key] = m
+    )
+
+// Folder: 02 Tenancy (EoP) | Format: #,0
+Tower Count (EoP) =
+VAR m = [Anchor Month]
+RETURN
+    CALCULATE (
+        DISTINCTCOUNT ( FactTowerMonthly[tower_id] ),
+        FactTowerMonthly[date_key] = m
+    )
+
+// Folder: 02 Tenancy (EoP) | Format: 0.00%
+// Renamed from "Tenancy Rate": tenants/slots is capacity utilisation,
+// NOT towerco tenancy ratio (that is Tenants per Tower below).
+Capacity Utilisation % =
+DIVIDE ( [Active Tenants (EoP)], [Available Slots (EoP)] )
+
+// Folder: 02 Tenancy (EoP) | Format: 0.00
+Tenants per Tower =
+DIVIDE ( [Active Tenants (EoP)], [Tower Count (EoP)] )
+
+// Folder: 01 Revenue | Format: #,0
+// EoP-safe: revenue of anchor month only, divided by EoP tenants.
+Revenue per Tenant (EoP) =
+VAR m = [Anchor Month]
+VAR rev =
+    CALCULATE ( [Total Revenue], FactTowerMonthly[date_key] = m )
+RETURN
+    DIVIDE ( rev, [Active Tenants (EoP)] )
+
+// Folder: 03 Operations | Format: 0.00
+Average Downtime Hours =
+AVERAGE ( FactTowerMonthly[downtime_hours] )
+
+// Folder: 03 Operations | Format: #,0
+Total Incidents =
+SUM ( FactTowerMonthly[incidents] )
+
+// Folder: 03 Operations | Format: #,0
+Anomaly Tower-Months =
+CALCULATE (
+    COUNTROWS ( FactTowerMonthly ),
+    FactTowerMonthly[anomaly_label] = "Anomaly"
+)
+
+// Folder: 04 Risk (latest snapshot, Dec 2025) | Format: #,0
+// Uses DimTowerRisk latest band. NEVER MAX(risk_band): text max is
+// alphabetical (Watch > Healthy > Critical > At Risk), not severity.
+At Risk Towers =
+CALCULATE (
+    DISTINCTCOUNT ( DimTowerRisk[tower_id] ),
+    DimTowerRisk[latest_risk_band] IN { "At Risk", "Critical" }
+)
+
+// Folder: 04 Risk (latest snapshot, Dec 2025) | Format: #,0
+Critical Towers =
+CALCULATE (
+    DISTINCTCOUNT ( DimTowerRisk[tower_id] ),
+    DimTowerRisk[latest_risk_band] = "Critical"
+)
+
+// Folder: 04 Risk (latest snapshot, Dec 2025) | Format: 0.0
+Average Latest Risk Score =
+AVERAGE ( DimTowerRisk[latest_risk_score] )
+
+// Folder: 05 Time | Format: #,0 | Hide
+Revenue Previous Month =
+CALCULATE (
+    [Total Revenue],
+    DATEADD ( DimDate[date_key], -1, MONTH )
+)
+
+// Folder: 05 Time | Format: 0.00%
+// Guard: blank unless exactly one month is selected, so partial/multi-month
+// selections never show a misleading MoM.
+Revenue MoM % =
+IF (
+    HASONEVALUE ( DimDate[date_key] ),
+    DIVIDE (
+        [Total Revenue] - [Revenue Previous Month],
+        [Revenue Previous Month]
+    )
+)
+
+// Folder: 05 Time | Format: #,0 | Hide
+Revenue Previous Year =
+CALCULATE (
+    [Total Revenue],
+    DATEADD ( DimDate[date_key], -12, MONTH )
+)
+
+// Folder: 05 Time | Format: 0.00%
+Revenue YoY % =
+IF (
+    HASONEVALUE ( DimDate[date_key] ),
+    DIVIDE (
+        [Total Revenue] - [Revenue Previous Year],
+        [Revenue Previous Year]
+    )
+)
+
+// Folder: 06 Forecast | Format: #,0
+Forecast Revenue =
+SUM ( FactNetworkForecast[forecast_revenue] )
+
+// Folder: 06 Forecast | Format: #,0
+Tower Forecast Revenue =
+SUM ( FactTowerForecast[forecast_revenue] )
