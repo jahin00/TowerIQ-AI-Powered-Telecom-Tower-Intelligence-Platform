@@ -1,0 +1,8 @@
+check,result,detail
+Raw rows received,12120,tower_operations_messy.csv
+Duplicate tower-month rows removed,120,"12,120 raw - 12,000 clean"
+Quality-flagged rows (audit layer),496,"kept flagged, not silently deleted"
+Clean tower-month rows loaded,12000,"500 towers x 24 months, grain verified"
+Null revenue / tenants / downtime after cleaning,0,phase2_validation.json
+Row-level anomalies (Isolation Forest),360,"3.0% of 12,000 tower-months"
+Towers At Risk or Critical (Dec 2025),7,6 At Risk + 1 Critical
